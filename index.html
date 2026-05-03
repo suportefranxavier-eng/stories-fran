@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stories — Plano da Semana</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: #FBF9F4;
+  color: #1F2937;
+  padding: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1 { font-size: 22px; margin: 0 0 4px; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 14px; margin: 16px 0 8px; font-weight: 600; color: #2D5F3E; text-transform: uppercase; letter-spacing: 0.05em; }
+p { margin: 0 0 8px; }
+small { color: #6B7280; font-size: 13px; }
+
+.header { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #E5E5E5; }
+.header-meta { color: #6B7280; font-size: 13px; margin-top: 4px; }
+.week-label { display: inline-block; font-size: 12px; font-weight: 600; color: #2D5F3E; background: #ECFDF5; padding: 3px 8px; border-radius: 999px; margin-top: 6px; }
+
+.overall-progress {
+  background: linear-gradient(135deg, #2D5F3E 0%, #4A7B5C 100%);
+  color: white;
+  padding: 16px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+.overall-progress-label { font-size: 13px; opacity: 0.85; margin-bottom: 4px; }
+.overall-progress-count { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.overall-progress-bar { height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.overall-progress-fill { height: 100%; background: white; border-radius: 3px; transition: width 0.3s ease; }
+
+details {
+  background: white;
+  border: 1px solid #E5E5E5;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+details[open] summary { margin-bottom: 12px; }
+details summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  outline: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "▸";
+  font-size: 11px;
+  transition: transform 0.2s;
+  color: #6B7280;
+}
+details[open] summary::before { transform: rotate(90deg); }
+
+.method-content { font-size: 14px; }
+.method-content p { color: #4B5563; }
+.method-content ol, .method-content ul { margin: 0 0 8px; padding-left: 20px; color: #4B5563; }
+.method-content table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+.method-content th, .method-content td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #F3F4F6; }
+.method-content th { background: #F9FAFB; font-weight: 600; color: #374151; }
+.callout {
+  background: #FEF7E6;
+  border-left: 3px solid #F59E0B;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin: 10px 0;
+  color: #78350F;
+}
+.callout.green { background: #ECFDF5; border-left-color: #10B981; color: #065F46; }
+.callout.red { background: #FEF2F2; border-left-color: #EF4444; color: #7F1D1D; }
+
+.day-card {
+  background: white;
+  border: 1px solid #E5E5E5;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+.day-card.complete { background: #F0FDF4; border-color: #86C693; }
+.day-card.history { opacity: 0.85; }
+
+.day-summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  outline: none;
+  list-style: none;
+  user-select: none;
+}
+.day-summary::-webkit-details-marker { display: none; }
+.day-card[open] .day-summary { border-bottom: 1px solid #F3F4F6; }
+.day-summary-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.day-name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+.day-date { font-size: 12px; color: #6B7280; font-weight: 500; }
+.day-theme { font-size: 13px; color: #4B5563; font-weight: 500; }
+.day-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+.persona-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.persona-A { background: #F3E8FF; color: #6B21A8; }
+.persona-B { background: #FEF3C7; color: #92400E; }
+.persona-neutro { background: #F3F4F6; color: #4B5563; }
+.persona-ambas { background: linear-gradient(90deg, #F3E8FF 50%, #FEF3C7 50%); color: #4B5563; }
+
+.day-progress { font-size: 11px; color: #6B7280; font-weight: 600; white-space: nowrap; }
+.day-progress-bar { height: 4px; background: #F3F4F6; border-radius: 2px; overflow: hidden; margin-top: 6px; }
+.day-progress-fill { height: 100%; background: #6B9B7A; border-radius: 2px; transition: width 0.3s; }
+.day-card.complete .day-progress-fill { background: #16A34A; }
+
+.day-body { padding: 0 16px 16px; }
+
+.gancho {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.gancho-label { font-size: 11px; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.gancho-text { font-size: 14px; color: #1F2937; font-style: italic; }
+
+.block {
+  margin: 16px 0;
+  padding-top: 12px;
+  border-top: 1px dashed #E5E5E5;
+}
+.block:first-of-type { border-top: none; padding-top: 0; }
+.block-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.block-name { font-size: 13px; font-weight: 700; color: #2D5F3E; text-transform: uppercase; letter-spacing: 0.05em; }
+.block-progress { font-size: 11px; color: #6B7280; font-weight: 600; }
+.block-rotina { font-size: 12px; color: #6B7280; margin-bottom: 10px; font-style: italic; }
+
+.story {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #F9FAFB;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.story:last-child { border-bottom: none; }
+.story:hover { background: #FAFAFA; margin: 0 -8px; padding: 10px 8px; border-radius: 6px; }
+
+.story-checkbox {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #D1D5DB;
+  border-radius: 6px;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  transition: all 0.15s;
+}
+.story.done .story-checkbox { background: #16A34A; border-color: #16A34A; }
+.story.done .story-checkbox::after { content: "✓"; color: white; font-weight: 700; font-size: 14px; line-height: 1; }
+.story-content { flex: 1; min-width: 0; }
+.story-id { display: inline-block; font-size: 10px; font-weight: 700; color: #6B9B7A; background: #ECFDF5; padding: 2px 6px; border-radius: 4px; margin-right: 6px; vertical-align: middle; }
+.story-desc { font-size: 13px; font-weight: 600; color: #374151; display: inline; }
+.story.done .story-desc { color: #9CA3AF; text-decoration: line-through; }
+.story-script {
+  font-size: 13px;
+  color: #4B5563;
+  margin-top: 4px;
+  line-height: 1.45;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.story.done .story-script { color: #9CA3AF; }
+.story-script .placeholder { background: #FEF3C7; color: #92400E; padding: 1px 5px; border-radius: 3px; font-family: -apple-system, sans-serif; font-size: 12px; font-weight: 600; }
+.story-type { font-size: 11px; color: #6B7280; font-weight: 500; margin-bottom: 2px; }
+
+.cta-block { background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; padding: 12px; margin-top: 12px; }
+.cta-label { font-size: 11px; font-weight: 700; color: #15803D; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.cta-text { font-size: 13px; color: #166534; }
+
+.footer-actions { margin: 24px 0 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.btn { border: 1px solid #E5E5E5; background: white; color: #4B5563; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+.btn:hover { background: #F9FAFB; }
+.btn.danger:hover { background: #FEF2F2; color: #B91C1C; border-color: #FCA5A5; }
+
+.gancho-bank-list { font-size: 13px; }
+.gancho-bank-list .gb-cat { font-weight: 700; color: #2D5F3E; margin: 8px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.gancho-bank-list .gb-item { padding: 6px 10px; background: #F9FAFB; border-radius: 6px; margin: 4px 0; color: #4B5563; font-style: italic; }
+
+.history-section { margin-top: 32px; padding-top: 24px; border-top: 2px dashed #E5E5E5; }
+.history-section h3 { color: #6B7280; }
+.history-week {
+  background: #FAFAFA;
+  border: 1px solid #E5E5E5;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+}
+.history-week summary { font-weight: 600; font-size: 14px; color: #4B5563; }
+.history-week-meta { font-size: 12px; color: #6B7280; margin-top: 4px; }
+.history-empty { text-align: center; color: #9CA3AF; font-size: 13px; padding: 16px; font-style: italic; }
+
+.section-title { font-size: 11px; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: 0.06em; margin: 24px 0 8px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Stories — Plano da Semana</h1>
+  <div class="header-meta" id="header-meta">marca o que já gravou</div>
+  <span class="week-label" id="week-label"></span>
+</div>
+
+<div class="overall-progress">
+  <div class="overall-progress-label">Progresso da semana</div>
+  <div class="overall-progress-count" id="overall-count">0 / 0 stories</div>
+  <div class="overall-progress-bar"><div class="overall-progress-fill" id="overall-fill" style="width: 0%"></div></div>
+</div>
+
+<details>
+<summary>📖 Como usar</summary>
+<div class="method-content">
+<p>Cada dia tem um tema fixo, um gancho de abertura, três blocos (manhã/tarde/noite) e um CTA. Toca no card do dia pra abrir e marca cada story conforme grava.</p>
+<p>Os <span class="placeholder" style="background:#FEF3C7;color:#92400E;padding:1px 5px;border-radius:3px;font-size:12px;font-weight:600">[entre colchetes]</span> são detalhes específicos seus pra encaixar na hora — refeição que você fez, livro que tá lendo, frase real de paciente.</p>
+<p>Toda domingo às 14h a próxima semana é gerada automaticamente. As marcações da semana atual ficam salvas até a próxima vir.</p>
+</div>
+</details>
+
+<details>
+<summary>🎯 A lógica da semana</summary>
+<div class="method-content">
+<ol>
+<li><strong>Sua rotina real</strong> — segunda você não atende, terça-sexta tem atendimento, quinta tem LIVE TikTok, sexta tem gestão, sábado/domingo são igreja.</li>
+<li><strong>4 tipos de conteúdo</strong> — Crença, Diagnóstico, Consequência, Desculpa pra falar do produto.</li>
+<li><strong>5 ângulos</strong> — Você, Paciente, Enquete, Caixinha, Crença.</li>
+<li><strong>Personas alternam</strong> — cada semana inverte o padrão da anterior. Sábado é sempre neutro. Domingo amarra ambas.</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>🗺️ Mapa rápido da semana</summary>
+<div class="method-content">
+<table>
+<thead><tr><th>Dia</th><th>Tema</th><th>CTA</th></tr></thead>
+<tbody>
+<tr><td>Seg</td><td>Preparo + Crença</td><td>Caixinha</td></tr>
+<tr><td>Ter</td><td>Bastidor + Diagnóstico</td><td>Direct</td></tr>
+<tr><td>Qua</td><td>Interação + Isca</td><td>Lista VIP</td></tr>
+<tr><td>Qui</td><td>Resultado + LIVE</td><td>Direct</td></tr>
+<tr><td>Sex</td><td>Consequência + Gestão</td><td>Lista VIP</td></tr>
+<tr><td>Sáb</td><td>Lifestyle</td><td>Passivo</td></tr>
+<tr><td>Dom</td><td>Conversão</td><td>WhatsApp</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<details>
+<summary>⭐ 4 regras de ouro</summary>
+<div class="method-content">
+<ol>
+<li>Fala como amiga. Nada de profissional professora.</li>
+<li>Insere o método em tudo, como se fosse seu lifestyle.</li>
+<li>Mostra vulnerabilidade. Conecta mais do que perfeição.</li>
+<li>Não vende o tempo todo, mas fala do método o tempo todo.</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>🚫 Nunca usar / ✅ Sempre fazer</summary>
+<div class="method-content">
+<div class="callout red"><strong>Nunca:</strong> "não é sobre x, é sobre y" · "no final do dia" · "jornada" · "transformação" isolado · "potencial" como promessa · "hoje eu vou falar sobre" · lista de dicas numerada em vídeo · moral da história explícita no final.</div>
+<div class="callout green"><strong>Sempre:</strong> começar no meio da conversa · provocar antes de explicar · usar história real e detalhe específico · criar distinção central · ancorar com dado concreto · terminar com produto como consequência · fragmentar frases pra impacto visual.</div>
+</div>
+</details>
+
+<details>
+<summary>🎣 Banco de ganchos</summary>
+<div class="method-content gancho-bank-list">
+<div class="gb-cat">Curiosidade (1º story de qualquer dia)</div>
+<div class="gb-item">"Se você tem [persona] e quer perder +10kg, o próximo story é pra você."</div>
+<div class="gb-item">"O erro que eu vejo quase toda semana no suporte."</div>
+<div class="gb-item">"Ninguém fala disso quando o assunto é emagrecer com rotina corrida."</div>
+<div class="gb-cat">Identificação (terça, quarta, sexta)</div>
+<div class="gb-item">"Se você faz tudo certo durante a semana e se perde no fim de semana…"</div>
+<div class="gb-item">"Pra quem sente fome toda tarde mesmo 'fazendo dieta'."</div>
+<div class="gb-cat">Prova (quinta)</div>
+<div class="gb-item">"O ajuste que fez minha paciente parar de sentir fome à tarde."</div>
+<div class="gb-item">"Ela perdeu 7kg em 3 meses sem passar fome."</div>
+<div class="gb-cat">Alívio (segunda, sexta)</div>
+<div class="gb-item">"Você não está errando, só está usando a estratégia errada."</div>
+<div class="gb-item">"Talvez o problema não seja você, mas o método que está usando."</div>
+</div>
+</details>
+
+<div class="section-title">Os 7 dias</div>
+
+<div id="days-container"></div>
+
+<div class="footer-actions">
+  <button class="btn" id="expand-all">Abrir todos</button>
+  <button class="btn" id="collapse-all">Fechar todos</button>
+  <button class="btn danger" id="reset-all">Limpar marcações</button>
+</div>
+
+<div class="history-section" id="history-section">
+  <h3>📚 Semanas anteriores</h3>
+  <div id="history-container"></div>
+</div>
+
+<!-- DATA EMBEDDED HERE — atualizada pela tarefa agendada de domingo às 14h -->
+<script type="application/json" id="stories-data">
+{
+  "lastPattern": "A",
+  "currentWeek": {
+    "weekStart": "2026-05-04",
+    "weekEnd": "2026-05-10",
+    "label": "4 a 10 de maio de 2026",
+    "pattern": "A",
+    "patternDescription": "Hipotireoidismo seg/qua/sex · RI/SOP ter/qui",
+    "days": [
+      {
+        "id": "seg",
+        "name": "Segunda",
+        "date": "04/MAI",
+        "theme": "PREPARO + CRENÇA",
+        "persona": "A",
+        "personaLabel": "Hipotireoidismo",
+        "gancho": "Antes da semana começar eu preciso te contar o erro que faz o remédio do hipo não funcionar direito. Vou contar nos próximos stories.",
+        "blocks": [
+          {
+            "name": "Manhã",
+            "rotina": "bíblia, café, academia, almoço",
+            "stories": [
+              {
+                "id": "S1",
+                "type": "Foto",
+                "desc": "Bíblia + xícara",
+                "script": "Toda segunda começa assim. Café e 15min de leitura antes de qualquer coisa."
+              },
+              {
+                "id": "S2",
+                "type": "Vídeo",
+                "desc": "Preparando café da manhã",
+                "script": "Esse café da manhã aqui não é estética. Pra quem tem hipotireoidismo o corpo precisa de aminoácido nas primeiras horas — sem isso o T4 não vira T3 e o remédio sozinho não dá conta."
+              },
+              {
+                "id": "S3",
+                "type": "Foto + enquete",
+                "desc": "Prato pronto + enquete",
+                "script": "Você acorda cansada mesmo dormindo? Manda \"sim\" aqui que eu te explico à tarde."
+              },
+              {
+                "id": "S4",
+                "type": "Vídeo",
+                "desc": "Pós-academia (carro, sem maquiagem)",
+                "script": "Treinei. Almoço daqui a 30min — vou mostrar."
+              }
+            ]
+          },
+          {
+            "name": "Tarde",
+            "rotina": "organizar casa, assistir aulas · STORY PRINCIPAL",
+            "stories": [
+              {
+                "id": "S5",
+                "type": "Vídeo",
+                "desc": "Frase 1 de 3 (sentada, direto câmera)",
+                "script": "Todo mundo fala que metabolismo lento é destino."
+              },
+              {
+                "id": "S6",
+                "type": "Vídeo",
+                "desc": "Frase 2 de 3",
+                "script": "Mas o seu corpo só não tá convertendo o hormônio direito."
+              },
+              {
+                "id": "S7",
+                "type": "Vídeo",
+                "desc": "Frase 3 de 3",
+                "script": "Tem nome. Tem sintoma. E tem solução que não é só aumentar a dose do remédio."
+              },
+              {
+                "id": "S8",
+                "type": "Caixinha",
+                "desc": "CTA — Caixinha de pergunta",
+                "script": "Manda aqui sua maior dúvida com hipotireoidismo. Vou pegar 3 pra responder na terça."
+              }
+            ]
+          },
+          {
+            "name": "Noite",
+            "rotina": "igreja FJU, ler, descansar",
+            "stories": [
+              {
+                "id": "S9",
+                "type": "Foto",
+                "desc": "Saindo pra igreja",
+                "script": "Toda segunda fecho o dia na igreja. É o que me dá vazão pra ouvir paciente o resto da semana sem absorver o peso."
+              },
+              {
+                "id": "S10",
+                "type": "Foto",
+                "desc": "Livro [título] antes de dormir",
+                "script": "Boa noite."
+              }
+            ]
+          }
+        ],
+        "cta": "Caixinha do S8 — colhe dúvidas pra responder na terça."
+      },
+      {
+        "id": "ter",
+        "name": "Terça",
+        "date": "05/MAI",
+        "theme": "BASTIDOR + DIAGNÓSTICO",
+        "persona": "B",
+        "personaLabel": "RI / SOP",
+        "gancho": "Olha o formulário que chegou hoje. Você se identifica com algum desses sintomas?",
+        "blocks": [
+          {
+            "name": "Manhã",
+            "rotina": "bíblia, café, pré-treino, academia, almoço",
+            "stories": [
+              {
+                "id": "S1",
+                "type": "Foto/Vídeo",
+                "desc": "Pré-treino ([batata doce/fruta])",
+                "script": "Pré-treino com carboidrato vai contra tudo que falam pra quem tem RI. Eu te explico por que faz exatamente o oposto."
+              },
+              {
+                "id": "S2",
+                "type": "Vídeo",
+                "desc": "Na academia (real, cansada)",
+                "script": "Sem fome no treino. Esse é um dos primeiros sinais de que o ajuste tá funcionando."
+              },
+              {
+                "id": "S3",
+                "type": "Foto",
+                "desc": "Almoço pré-atendimento",
+                "script": "12h. Almocei antes de atender."
+              }
+            ]
+          },
+          {
+            "name": "Tarde",
+            "rotina": "atendimentos, café da tarde · STORY PRINCIPAL",
+            "stories": [
+              {
+                "id": "S4",
+                "type": "Foto",
+                "desc": "Formulário em cima da mesa (sem dados visíveis)",
+                "script": "Olha o que chegou hoje:"
+              },
+              {
+                "id": "S5",
+                "type": "Texto",
+                "desc": "Lista de sintomas (cards)",
+                "script": "• fome de doce no fim da tarde · • inchaço todo dia · • cansaço mesmo dormindo bem · • já tentou várias dietas e travou"
+              },
+              {
+                "id": "S6",
+                "type": "Enquete",
+                "desc": "Você sente: doce/inchaço/cansaço/TODOS",
+                "script": ""
+              },
+              {
+                "id": "S7",
+                "type": "Foto",
+                "desc": "Café da tarde + texto",
+                "script": "Esse café da tarde enquanto monto o cardápio dela. A maior dificuldade é a fome às 16h. Olha o que vou ajustar."
+              },
+              {
+                "id": "S8",
+                "type": "Vídeo",
+                "desc": "Você falando direto",
+                "script": "Não vou cortar carboidrato. Vou redistribuir. A fome das 16h não é falta de força de vontade — é o corpo pedindo glicose porque ela passou o dia comendo errado."
+              }
+            ]
+          },
+          {
+            "name": "Noite",
+            "rotina": "atendimentos, ler, descansar",
+            "stories": [
+              {
+                "id": "S9",
+                "type": "Caixinha",
+                "desc": "Caixinha aberta",
+                "script": "Manda no direct: qual sintoma você convive achando que é normal?"
+              },
+              {
+                "id": "S10",
+                "type": "Print + vídeo",
+                "desc": "Print de resposta anônima + sua reação",
+                "script": "Essa pergunta apareceu hoje. Vou te responder porque várias mulheres sentem o mesmo."
+              },
+              {
+                "id": "S11",
+                "type": "Foto",
+                "desc": "Livro/chá da noite",
+                "script": "Fechando o dia."
+              }
+            ]
+          }
+        ],
+        "cta": "Direct — \"Se você se viu nessa, me chama no direct que eu te explico o caminho.\""
+      },
+      {
+        "id": "qua",
+        "name": "Quarta",
+        "date": "06/MAI",
+        "theme": "INTERAÇÃO + ISCA",
+        "persona": "A",
+        "personaLabel": "Hipotireoidismo",
+        "gancho": "Esse ajuste simples muda totalmente a fome da tarde de quem tem hipo. Vou mostrar nos próximos stories.",
+        "blocks": [
+          {
+            "name": "Manhã",
+            "rotina": "bíblia, café, academia, almoço",
+            "stories": [
+              {
+                "id": "S1",
+                "type": "Foto",
+                "desc": "Bíblia/devocional",
+                "script": "Bom dia."
+              },
+              {
+                "id": "S2",
+                "type": "Vídeo",
+                "desc": "Almoço sendo montado",
+                "script": "Esse é meu almoço de quarta. Olha o que tem nele que não pode faltar pra quem tem hipo."
+              },
+              {
+                "id": "S3",
+                "type": "Foto",
+                "desc": "Prato pronto + frase",
+                "script": "Proteína completa + carboidrato complexo + verde. Sempre. Os 3 juntos."
+              },
+              {
+                "id": "S4",
+                "type": "Vídeo",
+                "desc": "Você comendo, falando",
+                "script": "Hipo precisa de zinco e selênio. Esse [ingrediente] aqui dá os dois. Por isso não falta."
+              }
+            ]
+          },
+          {
+            "name": "Tarde",
+            "rotina": "atendimentos, café da tarde · ENQUETE FORTE",
+            "stories": [
+              {
+                "id": "S5",
+                "type": "Enquete",
+                "desc": "Você acorda inchada todo dia? Sim/Não/Só TPM/Tem dia que não",
+                "script": ""
+              },
+              {
+                "id": "S6",
+                "type": "Print + vídeo",
+                "desc": "Print da enquete + sua reação",
+                "script": "Eu sabia. Já tem mais gente respondendo \"sim\" do que qualquer outra coisa."
+              },
+              {
+                "id": "S7",
+                "type": "Texto",
+                "desc": "Texto sobre fundo (frase 1)",
+                "script": "Acordar inchada não é normal. É sinal."
+              },
+              {
+                "id": "S8",
+                "type": "Texto",
+                "desc": "Texto sobre fundo (frase 2)",
+                "script": "E tem 3 ajustes simples que eu mando pra todo mundo da minha Lista VIP que resolvem isso na primeira semana."
+              }
+            ]
+          },
+          {
+            "name": "Noite",
+            "rotina": "atendimentos, EBI ou jantar/livro · ISCA",
+            "stories": [
+              {
+                "id": "S9",
+                "type": "Vídeo",
+                "desc": "Você falando, mais formal",
+                "script": "Pra quem respondeu \"sim\" na enquete: separei um material com os 3 ajustes. Mando de graça pelo direct, mas só hoje."
+              },
+              {
+                "id": "S10",
+                "type": "Texto",
+                "desc": "Texto + setinha pro botão de mensagem",
+                "script": "Manda \"INCHAÇO\" aqui no direct que eu te envio."
+              },
+              {
+                "id": "S11",
+                "type": "Print",
+                "desc": "Print de direct chegando",
+                "script": "Já tô mandando. Quem ainda não chamou, corre."
+              }
+            ]
+          }
+        ],
+        "cta": "ISCA \"INCHAÇO\" → Lista VIP → sequência de venda do método rolando depois."
+      },
+      {
+        "id": "qui",
+        "name": "Quinta",
+        "date": "07/MAI",
+        "theme": "RESULTADO + LIVE",
+        "persona": "B",
+        "personaLabel": "RI / SOP",
+        "gancho": "Hoje tem LIVE no TikTok às [horário]. Mas antes eu preciso te mostrar o que mudou na vida dessa paciente em 3 meses.",
+        "blocks": [
+          {
+            "name": "Manhã",
+            "rotina": "rotina, café, academia, almoço",
+            "stories": [
+              {
+                "id": "S1",
+                "type": "Foto",
+                "desc": "Café",
+                "script": "Bom dia. Hoje é dia de LIVE."
+              },
+              {
+                "id": "S2",
+                "type": "Vídeo",
+                "desc": "Chamada pra LIVE",
+                "script": "Se você tem RI ou SOP, guarda esse horário: [horário]. Vou abrir caixinha durante a live."
+              },
+              {
+                "id": "S3",
+                "type": "Foto",
+                "desc": "Academia/treino",
+                "script": "Treino, atendimento, almoço, atendimento, live. Bora."
+              }
+            ]
+          },
+          {
+            "name": "Tarde",
+            "rotina": "atendimentos, café da tarde · STORY PRINCIPAL — RESULTADO",
+            "stories": [
+              {
+                "id": "S4",
+                "type": "Foto",
+                "desc": "Print do exame/ficha (com permissão · tarja)",
+                "script": "3 meses comigo."
+              },
+              {
+                "id": "S5",
+                "type": "Texto",
+                "desc": "Texto sobre fundo (números)",
+                "script": "[Paciente sem nome] chegou com glicemia em jejum em [X]. Hoje tá em [Y]."
+              },
+              {
+                "id": "S6",
+                "type": "Texto",
+                "desc": "Texto sobre fundo (frase chave)",
+                "script": "E o ajuste foi um só."
+              },
+              {
+                "id": "S7",
+                "type": "Vídeo",
+                "desc": "Você falando direto",
+                "script": "Ela achava que precisava cortar arroz. Eu redistribuí o carboidrato dela ao longo do dia. Em 30 dias a fome da tarde sumiu."
+              },
+              {
+                "id": "S8",
+                "type": "Print",
+                "desc": "Print do whats da paciente (autorizado, anônimo)",
+                "script": "Ela me mandou no dia 11 do mês: \"ainda sem acreditar que isso aconteceu, e ainda estamos no dia 11\"."
+              }
+            ]
+          },
+          {
+            "name": "Noite",
+            "rotina": "atendimentos + LIVE TikTok",
+            "stories": [
+              {
+                "id": "S9",
+                "type": "Vídeo",
+                "desc": "15min antes da live",
+                "script": "15min pra live. Vem."
+              },
+              {
+                "id": "S10",
+                "type": "Print + sticker link",
+                "desc": "Anúncio da live ao vivo",
+                "script": "Tô ao vivo. Link aqui."
+              },
+              {
+                "id": "S11",
+                "type": "Vídeo",
+                "desc": "Pós-live, cansada",
+                "script": "Acabou. Quem perdeu, salva esse story que amanhã eu trago o que falei lá."
+              }
+            ]
+          }
+        ],
+        "cta": "Direct — \"Se você quer um cardápio assim pra você, me chama no direct.\""
+      },
+      {
+        "id": "sex",
+        "name": "Sexta",
+        "date": "08/MAI",
+        "theme": "CONSEQUÊNCIA + GESTÃO",
+        "persona": "A",
+        "personaLabel": "Hipotireoidismo",
+        "gancho": "Antes do final de semana eu preciso te falar uma coisa sobre hipotireoidismo. O que mais sabota o resultado da minha paciente não acontece de segunda a sexta.",
+        "blocks": [
+          {
+            "name": "Manhã",
+            "rotina": "rotina, café, academia, almoço",
+            "stories": [
+              {
+                "id": "S1",
+                "type": "Foto",
+                "desc": "Café",
+                "script": "Sexta. Bora."
+              },
+              {
+                "id": "S2",
+                "type": "Vídeo",
+                "desc": "Você direto na câmera (frase 1)",
+                "script": "Sexta é o dia que a paciente com hipo desliga."
+              },
+              {
+                "id": "S3",
+                "type": "Vídeo",
+                "desc": "Frase 2",
+                "script": "E o que mais atrapalha não é a refeição livre."
+              },
+              {
+                "id": "S4",
+                "type": "Vídeo",
+                "desc": "Frase 3 (a virada)",
+                "script": "É o que acontece com o corpo dela depois de 3 dias seguidos sem rotina. O metabolismo já tá lento. Sem rotina, ele desliga de vez."
+              }
+            ]
+          },
+          {
+            "name": "Tarde",
+            "rotina": "atendimentos, café da tarde, GESTÃO · STORY PRINCIPAL",
+            "stories": [
+              {
+                "id": "S5",
+                "type": "Foto",
+                "desc": "Mesa com [planilha de cardápio/agenda]",
+                "script": "Sexta de tarde é meu dia de gestão. Olha o que rola aqui."
+              },
+              {
+                "id": "S6",
+                "type": "Vídeo",
+                "desc": "Mãos mexendo na planilha",
+                "script": "Cada paciente sai daqui hoje com o cardápio da semana ajustado. Isso não é serviço extra — é parte do método."
+              },
+              {
+                "id": "S7",
+                "type": "Foto/Vídeo",
+                "desc": "Atendendo (de costas, sem mostrar paciente)",
+                "script": "[N] atendimentos essa semana. Cada uma com ajuste diferente. O método é base — a estratégia é individual."
+              },
+              {
+                "id": "S8",
+                "type": "Texto",
+                "desc": "Texto sobre fundo (autoridade sem aula)",
+                "script": "Por isso o método funciona. Porque eu olho pra cada uma."
+              }
+            ]
+          },
+          {
+            "name": "Noite",
+            "rotina": "atendimentos, jantar, igreja (variável)",
+            "stories": [
+              {
+                "id": "S9",
+                "type": "Foto",
+                "desc": "Jantar leve ([ovo+verdura/sopa])",
+                "script": "Esse jantar leve aqui antes da pizza de amanhã. Olha por quê."
+              },
+              {
+                "id": "S10",
+                "type": "Vídeo",
+                "desc": "Você comendo, explicando",
+                "script": "Quem tem hipo precisa de jantar leve na sexta. O fígado já tá puxado da semana. Sobrecarregar agora é o que faz acordar inchada no sábado."
+              },
+              {
+                "id": "S11",
+                "type": "Caixinha",
+                "desc": "Caixinha de FDS",
+                "script": "Manda sua dúvida sobre fim de semana. Respondo entre o jantar e a igreja."
+              }
+            ]
+          }
+        ],
+        "cta": "ISCA via direct — \"Se você quer o ajuste que faço com toda paciente antes do FDS, me chama.\""
+      },
+      {
+        "id": "sab",
+        "name": "Sábado",
+        "date": "09/MAI",
+        "theme": "LIFESTYLE",
+        "persona": "neutro",
+        "personaLabel": "Sem persona",
+        "gancho": "Sábado é meu dia de respirar. Olha como eu faço isso sem quebrar tudo que construí na semana.",
+        "blocks": [
+          {
+            "name": "Manhã",
+            "rotina": "organizar casa, almoço",
+            "stories": [
+              {
+                "id": "S1",
+                "type": "Vídeo",
+                "desc": "Casa sendo arrumada",
+                "script": "Sábado de manhã: organizo a casa, faço o almoço. Isso aqui é parte do meu método. Rotina não é só comida."
+              },
+              {
+                "id": "S2",
+                "type": "Foto",
+                "desc": "Almoço mais elaborado/livre ([carne+arroz])",
+                "script": "Almoço de sábado. Sem culpa, com estratégia."
+              },
+              {
+                "id": "S3",
+                "type": "Vídeo",
+                "desc": "Você falando relax",
+                "script": "Aprendi com minhas pacientes que método rígido não dura. Por isso eu como [arroz/pão] no sábado e durmo tranquila."
+              }
+            ]
+          },
+          {
+            "name": "Tarde",
+            "rotina": "igreja FJU",
+            "stories": [
+              {
+                "id": "S4",
+                "type": "Foto",
+                "desc": "Pré-igreja (se arrumando, sem mostrar interior)",
+                "script": "Tarde de sábado é igreja. Não posto durante."
+              }
+            ]
+          },
+          {
+            "name": "Noite",
+            "rotina": "jantar, organizar pra igreja, unha, cabelo",
+            "stories": [
+              {
+                "id": "S5",
+                "type": "Foto",
+                "desc": "Unha/produto na bancada",
+                "script": "Sábado à noite é meu turno."
+              },
+              {
+                "id": "S6",
+                "type": "Vídeo",
+                "desc": "Você arrumada, espelho (frase 1)",
+                "script": "Minhas pacientes me perguntam como eu sustento isso na rotina."
+              },
+              {
+                "id": "S7",
+                "type": "Vídeo",
+                "desc": "Frase 2",
+                "script": "O método cabe na vida que eu já tenho."
+              },
+              {
+                "id": "S8",
+                "type": "Vídeo",
+                "desc": "Frase 3 — fechamento com impacto",
+                "script": "Se não cabe na sua, talvez não seja o método pra você."
+              }
+            ]
+          }
+        ],
+        "cta": "Lista VIP passiva — link na bio, sem call agressiva."
+      },
+      {
+        "id": "dom",
+        "name": "Domingo",
+        "date": "10/MAI",
+        "theme": "CONVERSÃO",
+        "persona": "ambas",
+        "personaLabel": "Hipo + RI",
+        "gancho": "Mais uma semana começando. E é a sua chance de começar do jeito certo, sem desculpa.",
+        "blocks": [
+          {
+            "name": "Manhã",
+            "rotina": "igreja, café",
+            "stories": [
+              {
+                "id": "S1",
+                "type": "Foto",
+                "desc": "Café da manhã pós-igreja (com [marido] se quiser)",
+                "script": "Bom domingo."
+              },
+              {
+                "id": "S2",
+                "type": "Texto",
+                "desc": "Texto sobre fundo",
+                "script": "Domingo de manhã é o único dia que eu desligo de tudo."
+              },
+              {
+                "id": "S3",
+                "type": "Foto/Vídeo",
+                "desc": "Sem venda, só presença",
+                "script": "Daqui a pouco volto."
+              }
+            ]
+          },
+          {
+            "name": "Tarde",
+            "rotina": "casa com marido / FJU · A VIRADA",
+            "stories": [
+              {
+                "id": "S4",
+                "type": "Vídeo",
+                "desc": "Você e [marido] (ou só você falando)",
+                "script": "Domingo à tarde com ele. Dessas conversas onde a gente fala de tudo."
+              },
+              {
+                "id": "S5",
+                "type": "Vídeo",
+                "desc": "Continuação",
+                "script": "Hoje ele me perguntou o que mudou nas minhas pacientes nos últimos 3 meses."
+              },
+              {
+                "id": "S6",
+                "type": "Texto",
+                "desc": "Texto sobre fundo (a virada)",
+                "script": "Eu pensei: não é o que mudou nelas. É o que elas pararam de fazer."
+              },
+              {
+                "id": "S7",
+                "type": "Texto",
+                "desc": "Frases fragmentadas",
+                "script": "Pararam de cortar comida. Pararam de começar segunda. Pararam de achar que o problema era força de vontade."
+              }
+            ]
+          },
+          {
+            "name": "Noite",
+            "rotina": "organizar a semana · VENDA",
+            "stories": [
+              {
+                "id": "S8",
+                "type": "Vídeo",
+                "desc": "Você na mesa com agenda/planilha",
+                "script": "Toda domingo à noite eu organizo a semana."
+              },
+              {
+                "id": "S9",
+                "type": "Vídeo",
+                "desc": "Continuação",
+                "script": "E enquanto faço isso eu olho pra fila de espera."
+              },
+              {
+                "id": "S10",
+                "type": "Vídeo",
+                "desc": "A frase que vende",
+                "script": "Tem gente esperando há 3 semanas pra começar. E tem gente que ainda tá decidindo na sexta."
+              },
+              {
+                "id": "S11",
+                "type": "Texto",
+                "desc": "Pitch direto",
+                "script": "Tenho [N] vagas pra próxima semana. Hipo ou resistência à insulina."
+              },
+              {
+                "id": "S12",
+                "type": "Texto + sticker WhatsApp",
+                "desc": "CTA final",
+                "script": "Se você quer começar pelo método certo, manda WhatsApp agora. Link aqui."
+              },
+              {
+                "id": "S13",
+                "type": "Vídeo",
+                "desc": "Fechamento sem moral da história",
+                "script": "Boa noite."
+              }
+            ]
+          }
+        ],
+        "cta": "WhatsApp — venda direta do método."
+      }
+    ]
+  },
+  "history": []
+}
+</script>
+
+<script>
+const data = JSON.parse(document.getElementById('stories-data').textContent);
+
+const storageKey = (weekStart) => 'stories_week_' + weekStart.replace(/-/g, '_');
+let state = JSON.parse(localStorage.getItem(storageKey(data.currentWeek.weekStart)) || '{}');
+
+function saveState() {
+  localStorage.setItem(storageKey(data.currentWeek.weekStart), JSON.stringify(state));
+}
+
+function highlightPlaceholders(text) {
+  if (!text) return '';
+  return text.replace(/\[([^\]]+)\]/g, '<span class="placeholder">[$1]</span>');
+}
+
+function getStoryKey(dayId, blockIdx, storyId) { return `${dayId}_${blockIdx}_${storyId}`; }
+function isStoryDone(dayId, blockIdx, storyId) { return !!state[getStoryKey(dayId, blockIdx, storyId)]; }
+function toggleStory(dayId, blockIdx, storyId) {
+  const key = getStoryKey(dayId, blockIdx, storyId);
+  if (state[key]) delete state[key]; else state[key] = true;
+  saveState();
+  render();
+}
+
+function dayCounts(day) {
+  let total = 0, done = 0;
+  day.blocks.forEach((b, bi) => {
+    b.stories.forEach(s => { total++; if (isStoryDone(day.id, bi, s.id)) done++; });
+  });
+  return { total, done };
+}
+
+function blockCounts(day, block, blockIdx) {
+  let total = block.stories.length, done = 0;
+  block.stories.forEach(s => { if (isStoryDone(day.id, blockIdx, s.id)) done++; });
+  return { total, done };
+}
+
+function overallCounts() {
+  let total = 0, done = 0;
+  data.currentWeek.days.forEach(d => { const c = dayCounts(d); total += c.total; done += c.done; });
+  return { total, done };
+}
+
+function renderDayCard(day, isHistory = false) {
+  const counts = dayCounts(day);
+  const pct = counts.total ? (counts.done / counts.total) * 100 : 0;
+  const complete = counts.done === counts.total && counts.total > 0;
+  return `
+    <details class="day-card ${complete ? 'complete' : ''} ${isHistory ? 'history' : ''}" data-dayid="${day.id}">
+      <summary class="day-summary">
+        <div class="day-summary-top">
+          <span><span class="day-name">${day.name}</span> <span class="day-date">${day.date}</span></span>
+          <span class="day-progress">${counts.done}/${counts.total}${complete ? ' ✓' : ''}</span>
+        </div>
+        <div class="day-theme">${day.theme}</div>
+        <div class="day-meta">
+          <span class="persona-badge persona-${day.persona}">${day.personaLabel}</span>
+        </div>
+        <div class="day-progress-bar"><div class="day-progress-fill" style="width: ${pct}%"></div></div>
+      </summary>
+      <div class="day-body">
+        <div class="gancho">
+          <div class="gancho-label">Gancho do 1º story</div>
+          <div class="gancho-text">"${day.gancho}"</div>
+        </div>
+        ${day.blocks.map((block, bi) => {
+          const bc = blockCounts(day, block, bi);
+          return `
+          <div class="block">
+            <div class="block-header">
+              <span class="block-name">📍 ${block.name}</span>
+              <span class="block-progress">${bc.done}/${bc.total}</span>
+            </div>
+            <div class="block-rotina">${block.rotina}</div>
+            ${block.stories.map(s => {
+              const done = isStoryDone(day.id, bi, s.id);
+              return `
+                <div class="story ${done ? 'done' : ''}" data-day="${day.id}" data-block="${bi}" data-story="${s.id}" ${isHistory ? 'data-readonly="true"' : ''}>
+                  <div class="story-checkbox"></div>
+                  <div class="story-content">
+                    <div class="story-type">${s.type}</div>
+                    <div><span class="story-id">${s.id}</span><span class="story-desc">${s.desc}</span></div>
+                    ${s.script ? `<div class="story-script">${highlightPlaceholders(s.script)}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>`;
+        }).join('')}
+        <div class="cta-block">
+          <div class="cta-label">CTA do dia</div>
+          <div class="cta-text">${day.cta}</div>
+        </div>
+      </div>
+    </details>
+  `;
+}
+
+function render() {
+  // Header
+  document.getElementById('week-label').textContent = data.currentWeek.label;
+
+  // Days container
+  const openIds = Array.from(document.querySelectorAll('#days-container .day-card[open]')).map(d => d.dataset.dayid);
+  const container = document.getElementById('days-container');
+  container.innerHTML = data.currentWeek.days.map(d => renderDayCard(d, false)).join('');
+  // restore open state
+  openIds.forEach(id => {
+    const el = container.querySelector(`[data-dayid="${id}"]`);
+    if (el) el.open = true;
+  });
+
+  // Bind story clicks (only current week, history is read-only)
+  container.querySelectorAll('.story').forEach(el => {
+    el.addEventListener('click', () => {
+      toggleStory(el.dataset.day, parseInt(el.dataset.block), el.dataset.story);
+    });
+  });
+
+  // History
+  const historyContainer = document.getElementById('history-container');
+  if (!data.history || data.history.length === 0) {
+    historyContainer.innerHTML = '<div class="history-empty">Ainda não tem semanas anteriores. A primeira vai aparecer aqui depois que a semana atual virar.</div>';
+  } else {
+    historyContainer.innerHTML = data.history.slice().reverse().map(week => `
+      <details class="history-week">
+        <summary>${week.label}</summary>
+        <div class="history-week-meta">${week.patternDescription || ''}</div>
+        <div style="margin-top: 12px;">
+          ${week.days.map(d => renderHistoryDayMini(d, week.weekStart)).join('')}
+        </div>
+      </details>
+    `).join('');
+
+    // bind history story click — reads from that week's localStorage (read-only display)
+  }
+
+  // Overall progress
+  const oc = overallCounts();
+  const opct = oc.total ? (oc.done / oc.total) * 100 : 0;
+  document.getElementById('overall-count').textContent = `${oc.done} / ${oc.total} stories`;
+  document.getElementById('overall-fill').style.width = opct + '%';
+}
+
+function renderHistoryDayMini(day, weekStart) {
+  // Show day with read-only marks from that week's localStorage
+  const histKey = 'stories_week_' + weekStart.replace(/-/g, '_');
+  const histState = JSON.parse(localStorage.getItem(histKey) || '{}');
+  let total = 0, done = 0;
+  day.blocks.forEach((b, bi) => b.stories.forEach(s => {
+    total++;
+    if (histState[`${day.id}_${bi}_${s.id}`]) done++;
+  }));
+  return `
+    <details style="background:white;border:1px solid #F3F4F6;border-radius:8px;padding:8px 12px;margin:6px 0;">
+      <summary style="font-size:13px;color:#4B5563;">
+        <strong>${day.name}</strong> ${day.date} — ${day.theme}
+        <span style="float:right;color:#9CA3AF;font-weight:500;">${done}/${total}</span>
+      </summary>
+      <div style="margin-top: 8px;">
+        <div style="font-size:12px;font-style:italic;color:#6B7280;margin-bottom:6px;">"${day.gancho}"</div>
+        ${day.blocks.map(b => `
+          <div style="font-size:12px;color:#4B5563;margin:4px 0;">
+            <strong style="color:#2D5F3E;">${b.name}:</strong> ${b.stories.length} stories
+          </div>
+        `).join('')}
+        <div style="font-size:11px;color:#15803D;margin-top:6px;font-weight:600;">CTA: ${day.cta}</div>
+      </div>
+    </details>
+  `;
+}
+
+document.getElementById('expand-all').addEventListener('click', () => {
+  document.querySelectorAll('#days-container .day-card').forEach(d => d.open = true);
+});
+document.getElementById('collapse-all').addEventListener('click', () => {
+  document.querySelectorAll('#days-container .day-card').forEach(d => d.open = false);
+});
+document.getElementById('reset-all').addEventListener('click', () => {
+  if (confirm('Limpar todas as marcações da semana atual?')) {
+    state = {};
+    saveState();
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
